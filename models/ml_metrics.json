@@ -1,0 +1,454 @@
+{
+  "target": "Severity (Mức độ nghiêm trọng 1 - 4)",
+  "total_samples": 99999,
+  "train_samples": 79999,
+  "test_samples": 20000,
+  "classes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "class_distribution": {
+    "1": 98,
+    "2": 55024,
+    "3": 44844,
+    "4": 33
+  },
+  "excluded_leakage_columns": [
+    "Duration_Minutes",
+    "End_Time"
+  ],
+  "numeric_features": [
+    "HourNumber",
+    "DayOfWeek",
+    "MonthNumber",
+    "Is_Weekend",
+    "Is_Rush_Hour",
+    "Distance_mi",
+    "Temperature_F",
+    "Humidity_pct",
+    "Pressure_in",
+    "Visibility_mi",
+    "Wind_Speed_mph",
+    "Precipitation_in",
+    "Junction",
+    "Traffic_Signal",
+    "Crossing",
+    "Stop",
+    "Railway",
+    "Station",
+    "Amenity"
+  ],
+  "categorical_features": [
+    "Road_Category",
+    "Weather_Group",
+    "Sunrise_Sunset",
+    "State"
+  ],
+  "best_model": "Random Forest",
+  "best_accuracy": 81.19,
+  "best_f1_weighted": 81.12,
+  "models": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 80.55,
+      "precision_weighted": 80.42,
+      "recall_weighted": 80.55,
+      "f1_weighted": 80.45,
+      "f1_macro": 40.16,
+      "train_seconds": 1.52,
+      "confusion_matrix": [
+        [
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          0,
+          9254,
+          1751,
+          0
+        ],
+        [
+          0,
+          2113,
+          6856,
+          0
+        ],
+        [
+          0,
+          4,
+          2,
+          0
+        ]
+      ],
+      "per_class": [
+        {
+          "severity": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 20
+        },
+        {
+          "severity": 2,
+          "precision": 81.24,
+          "recall": 84.09,
+          "f1": 82.64,
+          "support": 11005
+        },
+        {
+          "severity": 3,
+          "precision": 79.64,
+          "recall": 76.44,
+          "f1": 78.01,
+          "support": 8969
+        },
+        {
+          "severity": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        }
+      ]
+    },
+    {
+      "model_name": "Decision Tree",
+      "accuracy": 80.59,
+      "precision_weighted": 80.47,
+      "recall_weighted": 80.59,
+      "f1_weighted": 80.53,
+      "f1_macro": 40.21,
+      "train_seconds": 0.41,
+      "confusion_matrix": [
+        [
+          0,
+          19,
+          1,
+          0
+        ],
+        [
+          0,
+          9119,
+          1886,
+          0
+        ],
+        [
+          0,
+          1970,
+          6999,
+          0
+        ],
+        [
+          0,
+          4,
+          2,
+          0
+        ]
+      ],
+      "per_class": [
+        {
+          "severity": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 20
+        },
+        {
+          "severity": 2,
+          "precision": 82.06,
+          "recall": 82.86,
+          "f1": 82.46,
+          "support": 11005
+        },
+        {
+          "severity": 3,
+          "precision": 78.75,
+          "recall": 78.04,
+          "f1": 78.39,
+          "support": 8969
+        },
+        {
+          "severity": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        }
+      ]
+    },
+    {
+      "model_name": "Random Forest",
+      "accuracy": 81.19,
+      "precision_weighted": 81.06,
+      "recall_weighted": 81.19,
+      "f1_weighted": 81.12,
+      "f1_macro": 40.51,
+      "train_seconds": 1.65,
+      "confusion_matrix": [
+        [
+          0,
+          19,
+          1,
+          0
+        ],
+        [
+          0,
+          9215,
+          1790,
+          0
+        ],
+        [
+          0,
+          1947,
+          7022,
+          0
+        ],
+        [
+          0,
+          4,
+          2,
+          0
+        ]
+      ],
+      "per_class": [
+        {
+          "severity": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 20
+        },
+        {
+          "severity": 2,
+          "precision": 82.39,
+          "recall": 83.73,
+          "f1": 83.06,
+          "support": 11005
+        },
+        {
+          "severity": 3,
+          "precision": 79.66,
+          "recall": 78.29,
+          "f1": 78.97,
+          "support": 8969
+        },
+        {
+          "severity": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        }
+      ]
+    },
+    {
+      "model_name": "Gradient Boosting (HistGBM)",
+      "accuracy": 80.92,
+      "precision_weighted": 81.04,
+      "recall_weighted": 80.92,
+      "f1_weighted": 80.97,
+      "f1_macro": 40.44,
+      "train_seconds": 0.79,
+      "confusion_matrix": [
+        [
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          11,
+          9201,
+          1757,
+          36
+        ],
+        [
+          1,
+          1972,
+          6984,
+          12
+        ],
+        [
+          0,
+          4,
+          2,
+          0
+        ]
+      ],
+      "per_class": [
+        {
+          "severity": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 20
+        },
+        {
+          "severity": 2,
+          "precision": 82.17,
+          "recall": 83.61,
+          "f1": 82.88,
+          "support": 11005
+        },
+        {
+          "severity": 3,
+          "precision": 79.88,
+          "recall": 77.87,
+          "f1": 78.86,
+          "support": 8969
+        },
+        {
+          "severity": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        }
+      ]
+    }
+  ],
+  "feature_importances": [
+    {
+      "feature": "Road_Category",
+      "label": "Cấp tuyến đường (Road Category)",
+      "importance": 0.7676,
+      "importance_pct": 76.76
+    },
+    {
+      "feature": "Traffic_Signal",
+      "label": "Đèn tín hiệu giao thông (Traffic Signal)",
+      "importance": 0.0341,
+      "importance_pct": 3.41
+    },
+    {
+      "feature": "Temperature_F",
+      "label": "Nhiệt độ (Temperature °F)",
+      "importance": 0.0232,
+      "importance_pct": 2.32
+    },
+    {
+      "feature": "Humidity_pct",
+      "label": "Độ ẩm (Humidity %)",
+      "importance": 0.0216,
+      "importance_pct": 2.16
+    },
+    {
+      "feature": "Pressure_in",
+      "label": "Áp suất khí quyển (Pressure in)",
+      "importance": 0.0194,
+      "importance_pct": 1.94
+    },
+    {
+      "feature": "Crossing",
+      "label": "Vạch sang đường (Crossing)",
+      "importance": 0.0187,
+      "importance_pct": 1.87
+    },
+    {
+      "feature": "HourNumber",
+      "label": "Khung giờ xảy ra (Hour of Day)",
+      "importance": 0.0159,
+      "importance_pct": 1.59
+    },
+    {
+      "feature": "Wind_Speed_mph",
+      "label": "Tốc độ gió (Wind Speed mph)",
+      "importance": 0.0149,
+      "importance_pct": 1.49
+    },
+    {
+      "feature": "MonthNumber",
+      "label": "Tháng trong năm (Month)",
+      "importance": 0.013,
+      "importance_pct": 1.3
+    },
+    {
+      "feature": "Junction",
+      "label": "Nút giao / Giao lộ (Junction)",
+      "importance": 0.0126,
+      "importance_pct": 1.26
+    },
+    {
+      "feature": "Stop",
+      "label": "Biển báo dừng (Stop Sign)",
+      "importance": 0.0107,
+      "importance_pct": 1.07
+    },
+    {
+      "feature": "DayOfWeek",
+      "label": "Thứ trong tuần (Day of Week)",
+      "importance": 0.0089,
+      "importance_pct": 0.89
+    },
+    {
+      "feature": "Distance_mi",
+      "label": "Quãng đường ảnh hưởng (Distance mi)",
+      "importance": 0.0087,
+      "importance_pct": 0.87
+    },
+    {
+      "feature": "Weather_Group",
+      "label": "Nhóm thời tiết (Weather Group)",
+      "importance": 0.0074,
+      "importance_pct": 0.74
+    },
+    {
+      "feature": "Visibility_mi",
+      "label": "Tầm nhìn xa (Visibility mi)",
+      "importance": 0.005,
+      "importance_pct": 0.5
+    },
+    {
+      "feature": "Precipitation_in",
+      "label": "Lượng mưa (Precipitation in)",
+      "importance": 0.0042,
+      "importance_pct": 0.42
+    },
+    {
+      "feature": "Sunrise_Sunset",
+      "label": "Điều kiện Ngày/Đêm (Day/Night)",
+      "importance": 0.0035,
+      "importance_pct": 0.35
+    },
+    {
+      "feature": "Railway",
+      "label": "Giao cắt đường sắt (Railway)",
+      "importance": 0.0023,
+      "importance_pct": 0.23
+    },
+    {
+      "feature": "Station",
+      "label": "Gần trạm dừng (Station)",
+      "importance": 0.0022,
+      "importance_pct": 0.22
+    },
+    {
+      "feature": "Is_Rush_Hour",
+      "label": "Giờ cao điểm (Rush Hour)",
+      "importance": 0.002,
+      "importance_pct": 0.2
+    },
+    {
+      "feature": "Is_Weekend",
+      "label": "Cuối tuần (Weekend)",
+      "importance": 0.0019,
+      "importance_pct": 0.19
+    },
+    {
+      "feature": "Amenity",
+      "label": "Khu tiện ích (Amenity)",
+      "importance": 0.0017,
+      "importance_pct": 0.17
+    },
+    {
+      "feature": "State",
+      "label": "Bang (State)",
+      "importance": 0.0005,
+      "importance_pct": 0.05
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+﻿Column_Name,Data_Type,Missing_Before,Missing_Percent_Before,Action_Taken,Missing_After
+End_Lng,float64,99999,100.0,Loại bỏ khỏi bảng phân tích (100% NULL ở nguồn),0
+End_Lat,float64,99999,100.0,Loại bỏ khỏi bảng phân tích (100% NULL ở nguồn),0
+Weather_Condition,string,1604,1.6,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Wind_Direction,string,1064,1.06,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Weather_Timestamp,string,1054,1.05,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,1054
+Zipcode,string,7,0.01,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Timezone,string,7,0.01,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Airport_Code,string,7,0.01,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Sunrise_Sunset,string,1,0.0,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Civil_Twilight,string,1,0.0,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+City,string,1,0.0,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Astronomical_Twilight,string,1,0.0,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Nautical_Twilight,string,1,0.0,Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ,0
+Severity,int64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+County,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Street,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Description,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Distance(mi),float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Start_Lng,float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Start_Time,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+End_Time,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Start_Lat,float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Source,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+ID,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Pressure(in),float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Humidity(%),int64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Wind_Chill(F),float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Temperature(F),float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Country,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+State,string,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Amenity,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Precipitation(in),float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Wind_Speed(mph),float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Visibility(mi),float64,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Bump,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Crossing,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Give_Way,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Junction,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Station,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Roundabout,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Railway,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+No_Exit,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Turning_Loop,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Traffic_Signal,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Traffic_Calming,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0
+Stop,bool,0,0.0,Hợp lệ & chuẩn hóa kiểu dữ liệu,0

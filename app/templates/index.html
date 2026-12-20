@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Dữ Liệu Tai Nạn Giao Thông — Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --sidebar: #0f172a;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 245px;
+      background: var(--sidebar);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+    .brand {
+      padding: 0 10px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 16px;
+    }
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .nav-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .db-footer {
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 9px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+    .dot.offline { background: var(--warning); }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 26px 32px 48px;
+      max-width: 1360px;
+    }
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 14px;
+      }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { width: auto; flex: 1; min-width: 150px; }
+      .db-footer { display: none; }
+      .main { padding: 18px; }
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-header h2 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .page-header p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    /* Insight Summary Callout */
+    .insight-callout {
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      font-size: 0.87rem;
+      color: #1e293b;
+      line-height: 1.55;
+    }
+    .insight-callout strong { color: #1d4ed8; }
+
+    /* Clean Filter Strip */
+    .filter-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-item span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    select, input[type="number"] {
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    select:focus, input[type="number"]:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 15px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .btn-light {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+    }
+    .btn-light:hover { background: #e2e8f0; }
+
+    /* KPI Row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 960px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-title { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; margin-top: 6px; color: var(--text); }
+    .kpi-note { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .text-danger { color: var(--danger); }
+    .text-primary { color: var(--primary); }
+    .text-success { color: var(--success); }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title { font-size: 0.96rem; font-weight: 700; color: var(--text); }
+    .card-desc { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .pill {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .chart { width: 100%; height: 310px; }
+    .chart-tall { width: 100%; height: 350px; }
+    #hotspot-map {
+      width: 100%;
+      height: 350px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    /* Segmented Sub-tabs */
+    .sub-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .sub-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* Interactive 3-Column HTML + SVG Relational Schema Board */
+    .er-stage {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px 14px;
+      overflow-x: auto;
+    }
+    .er-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1.08fr 1fr;
+      column-gap: 44px;
+      min-width: 560px;
+      align-items: start;
+      z-index: 2;
+    }
+    #er-svg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .er-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .er-zone-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 2px;
+      text-align: center;
+    }
+    .snow-box {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .snow-box-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #047857;
+      text-align: center;
+      margin-bottom: 2px;
+    }
+    .snow-arrow {
+      text-align: center;
+      font-size: 0.7rem;
+      line-height: 1;
+      color: #059669;
+      font-weight: 700;
+    }
+    .er-node {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .er-node.fact { border-left-color: #dc2626; padding: 10px 11px; }
+    .er-node.snow { border-left-color: #059669; }
+    .er-node.stg  { border-left-color: #d97706; }
+    .er-node:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+    .er-node.selected {
+      outline: 2px solid var(--primary);
+      background: #eff6ff;
+    }
+    .er-node.fact.selected {
+      outline-color: #dc2626;
+      background: #fef2f2;
+    }
+    .er-node.snow.selected {
+      outline-color: #059669;
+      background: #ecfdf5;
+    }
+    .er-node.dimmed {
+      opacity: 0.24;
+      filter: grayscale(0.4);
+    }
+    .er-node-name {
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .er-node-sub {
+      font-size: 0.71rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 980px) { .arch-grid { grid-template-columns: 1fr; } }
+    .arch-col {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+    }
+    .arch-col h4 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tbl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+      font-size: 0.83rem;
+    }
+    .tbl-row.fact { border-left-color: var(--danger); }
+    .tbl-row.snow { border-left-color: var(--success); }
+    .tbl-row code { font-weight: 600; color: #0f172a; }
+    .tbl-count { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    /* Clean Tables */
+    .table-box {
+      overflow-x: auto;
+      max-height: 380px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: #334155;
+      text-align: left;
+      padding: 10px 13px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 9px 13px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1e293b;
+    }
+    tr:hover td { background: #f8fafc; }
+
+    /* SQL Box */
+    pre.sql-pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 9px;
+      font-family: Consolas, monospace;
+      font-size: 0.81rem;
+      overflow-x: auto;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+
+    /* ML Form */
+    .form-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .field select, .field input { width: 100%; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 12px 0 16px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.83rem;
+    }
+    .checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .result-banner {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .result-severity {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">Kho Dữ Liệu Tai Nạn Giao Thông</div>
+      <div class="brand-sub">Galaxy-Snowflake DW & ML</div>
+    </div>
+
+    <div class="nav-list">
+      <button class="nav-btn active" onclick="openPane('pane-overview', this)">
+        <span class="nav-num">1</span> Biểu đồ Thống kê OLAP
+      </button>
+      <button class="nav-btn" onclick="openPane('pane-ml', this)">
+        <span class="nav-num">2</span> ML: Điểm nóng & Nguyên nhân
+      </button>
+      <button class="nav-btn" onclick="openPane('pane-schema', this)">
+        <span class="nav-num">3</span> Kiến trúc 18 Bảng DW
+      </button>
+      <button class="nav-btn" onclick="openPane('pane-sql', this)">
+        <span class="nav-num">4</span> Truy vấn OLAP SQL
+      </button>
+    </div>
+
+    <div class="db-footer">
+      <span id="db-dot" class="dot"></span>
+      <span id="db-text">Đang kết nối MySQL...</span>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="main">
+
+    <!-- ================================================================== -->
+    <!-- PANE 1: CLEAN ANALYTICS DASHBOARD                                  -->
+    <!-- ================================================================== -->
+    <section id="pane-overview" class="pane active">
+      <div class="page-header">
+        <div>
+          <h2>Thống kê Đa chiều Tai nạn Giao thông</h2>
+          <p>Dữ liệu tổng hợp trực tiếp từ kho dữ liệu MySQL <code>DW_TrafficAccident</code></p>
+        </div>
+        <div class="sub-switch">
+          <button class="sub-btn active" onclick="switchChartView('view-time', this)">Thời gian & Địa điểm</button>
+          <button class="sub-btn" onclick="switchChartView('view-factors', this)">Thời tiết & Hạ tầng</button>
+        </div>
+      </div>
+
+      <!-- Compact Filter Bar -->
+      <div class="filter-strip">
+        <div class="filter-item">
+          <span>Năm:</span>
+          <select id="f-year" onchange="reloadOlap()">
+            <option value="all">Tất cả (2016–2017)</option>
+            <option value="2016">2016</option>
+            <option value="2017">2017</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <span>Bang:</span>
+          <select id="f-state" onchange="reloadOlap()">
+            <option value="all">Tất cả</option>
+            <option value="CA">California (CA)</option>
+            <option value="OH">Ohio (OH)</option>
+            <option value="WV">West Virginia (WV)</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <span>Thời tiết:</span>
+          <select id="f-weather" onchange="reloadOlap()">
+            <option value="all">Tất cả</option>
+            <option value="Clear / Fair">Quang đãng</option>
+            <option value="Cloudy / Overcast">Nhiều mây</option>
+            <option value="Rain / Drizzle">Mưa</option>
+            <option value="Fog / Haze / Mist">Sương mù</option>
+            <option value="Snow / Ice">Tuyết / Băng</option>
+            <option value="Storm / Windy">Giông gió</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <span>Tuyến đường:</span>
+          <select id="f-road" onchange="reloadOlap()">
+            <option value="all">Tất cả</option>
+            <option value="Interstate / Freeway">Cao tốc (Interstate)</option>
+            <option value="Highway / State Route">Quốc lộ (Highway)</option>
+            <option value="Expressway / Boulevard">Đại lộ</option>
+            <option value="Local Street / Road">Đường nội đô</option>
+          </select>
+        </div>
+        <button class="btn btn-light" onclick="resetFilters()">Đặt lại</button>
+      </div>
+
+      <!-- 4 Clean KPI Cards -->
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-title">Tổng số vụ tai nạn</div>
+          <div class="kpi-value text-primary" id="kpi-total">99.999</div>
+          <div class="kpi-note">Khớp 100% trên 5 bảng Fact</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Tai nạn nghiêm trọng (Mức 3–4)</div>
+          <div class="kpi-value text-danger" id="kpi-severe">--</div>
+          <div class="kpi-note" id="kpi-severe-pct">Tỷ lệ: --%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Thời lượng ảnh hưởng TB</div>
+          <div class="kpi-value" id="kpi-dur">--</div>
+          <div class="kpi-note">Mức nghiêm trọng TB: <strong id="kpi-avg-sev">--</strong>/4</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Phạm vi địa lý</div>
+          <div class="kpi-value text-success" id="kpi-geo">--</div>
+          <div class="kpi-note" id="kpi-counties">-- quận/hạt</div>
+        </div>
+      </div>
+
+      <!-- Sub-view A: Time & Geography -->
+      <div id="view-time">
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Xu hướng tai nạn theo tháng</div>
+                <div class="card-desc">Số lượng vụ và tỷ lệ nghiêm trọng (%)</div>
+              </div>
+              <span class="pill">DimDate</span>
+            </div>
+            <div id="chart-monthly" class="chart"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Top 10 thành phố xảy ra nhiều nhất</div>
+                <div class="card-desc">Phân cấp Snowflake: Bang → Quận → Thành phố</div>
+              </div>
+              <span class="pill">Snowflake Geo</span>
+            </div>
+            <div id="chart-cities" class="chart"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Mật độ tai nạn theo Thứ trong tuần × Khung giờ (00h–23h)</div>
+              <div class="card-desc">Tập trung cao vào khung giờ đi làm sáng (07h–09h) và tan tầm chiều (16h–18h)</div>
+            </div>
+            <span class="pill">FactTrafficTime</span>
+          </div>
+          <div id="chart-heatmap" class="chart-tall"></div>
+        </div>
+      </div>
+
+      <!-- Sub-view B: Weather & Road Factors -->
+      <div id="view-factors" style="display:none;">
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Mức độ nghiêm trọng theo Cấp tuyến đường</div>
+                <div class="card-desc">Cao tốc (Interstate) có tỷ lệ mức 3 cao vượt trội so với đường nội đô</div>
+              </div>
+              <span class="pill">RoadCategory</span>
+            </div>
+            <div id="chart-road-cat" class="chart"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Tai nạn theo Nhóm thời tiết</div>
+                <div class="card-desc">Quy mô vụ và tỷ lệ nghiêm trọng theo khí tượng</div>
+              </div>
+              <span class="pill">FactWeatherImpact</span>
+            </div>
+            <div id="chart-weather" class="chart"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:18px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Đặc điểm hạ tầng đường bộ (Ngày vs Đêm)</div>
+                <div class="card-desc">Nút giao, đèn tín hiệu, vạch sang đường, biển dừng</div>
+              </div>
+              <span class="pill">FactRoadSafety</span>
+            </div>
+            <div id="chart-road-feat" class="chart"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Phân bố theo Khung buổi trong ngày</div>
+                <div class="card-desc">So sánh Rạng sáng, Buổi sáng, Buổi chiều và Buổi tối</div>
+              </div>
+              <span class="pill">DimTime</span>
+            </div>
+            <div id="chart-period" class="chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PANE 2: MACHINE LEARNING — WHERE, CAUSES, STATISTICS & PREDICTION  -->
+    <!-- ================================================================== -->
+    <section id="pane-ml" class="pane">
+      <div class="page-header">
+        <div>
+          <h2>Phân tích Machine Learning: Điểm nóng, Nguyên nhân & Dự báo</h2>
+          <p>Kết hợp Phân cụm K-Means, Khai phá văn bản <code>Description</code> và Random Forest trên 99.999 vụ tai nạn</p>
+        </div>
+        <div class="sub-switch">
+          <button class="sub-btn active" onclick="switchMlView('ml-where-view', this)">1. Tai nạn chủ yếu ở đâu?</button>
+          <button class="sub-btn" onclick="switchMlView('ml-cause-view', this)">2. Nguyên nhân chủ yếu & Thống kê</button>
+          <button class="sub-btn" onclick="switchMlView('ml-predict-view', this)">3. Dự báo Mức độ (ML)</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 1: TAI NẠN CHỦ YẾU Ở ĐÂU? (SPATIAL CLUSTERING & HOTSPOT MAP) -->
+      <div id="ml-where-view">
+        <div class="insight-callout">
+          <strong>Kết luận phân tích vị trí ("Tai nạn chủ yếu ở đâu?"):</strong>
+          Thuật toán phân cụm không gian <strong>K-Means (Silhouette = 0,504)</strong> xác định tai nạn tập trung dày đặc nhất tại <strong>Cụm đô thị Los Angeles – Long Beach (31,86% · 31.858 vụ)</strong> và <strong>Riverside – Corona (17,12%)</strong>, tiếp theo là <strong>Vùng Vịnh Oakland – San Francisco – San Jose (29,53%)</strong>. Xét trên mạng lưới đường bộ, <strong>61,42% số vụ xảy ra ngay tại khu vực Lối ra / Nhập làn (Exit / Ramp)</strong> và <strong>42,63% nằm trên các trục Cao tốc Liên bang</strong> (dẫn đầu là <code>I-10</code>, <code>I-5</code>, <code>I-80</code>, <code>US-101</code>).
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Bản đồ Điểm nóng Tai nạn (K-Means Spatial Clustering)</div>
+                <div class="card-desc">Nhấp vào từng vòng tròn cụm điểm đen để xem số vụ và tuyến đường nguy hiểm</div>
+              </div>
+              <span class="pill">7 Cụm K-Means</span>
+            </div>
+            <div id="hotspot-map"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Top 10 Trục Đường "Điểm đen" Tai nạn Cao nhất</div>
+                <div class="card-desc">Thống kê tổng số vụ và tỷ lệ nghiêm trọng (%) trên từng hành lang</div>
+              </div>
+              <span class="pill">Hotspot Corridors</span>
+            </div>
+            <div id="chart-corridors" class="chart-tall"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Bảng Thống kê Chi tiết 7 Cụm Vùng Điểm nóng Tai nạn (K-Means GPS)</div>
+              <div class="card-desc">Phân nhóm tự động từ 99.999 tọa độ <code>(Start_Lat, Start_Lng)</code></div>
+            </div>
+            <span class="pill">Thống kê Không gian</span>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hạng</th>
+                  <th>Khu vực Cụm điểm nóng</th>
+                  <th>Số vụ tai nạn</th>
+                  <th>Tỷ trọng (%)</th>
+                  <th>Tỷ lệ Mức 3–4 (%)</th>
+                  <th>Thời lượng TB</th>
+                  <th>Các tuyến đường xảy ra nhiều nhất</th>
+                </tr>
+              </thead>
+              <tbody id="cluster-geo-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: NGUYÊN NHÂN CHỦ YẾU & THỐNG KÊ (CAUSE CLUSTERING + NLP + RF) -->
+      <div id="ml-cause-view" style="display:none;">
+        <div class="insight-callout">
+          <strong>Kết luận phân tích nguyên nhân ("Nguyên nhân / Yếu tố chủ yếu là gì?"):</strong>
+          Kết hợp <strong>Phân cụm K-Means Hồ sơ Tai nạn</strong>, <strong>Khai phá văn bản 99.999 dòng <code>Description</code></strong> và <strong>Random Forest Feature Importance</strong>, có <strong>5 nhóm nguyên nhân / bối cảnh khách quan chính</strong>: (1) <em>Áp lực mật độ lưu thông cao ban ngày & giờ cao điểm khi chuyển/tách làn Exit</em> (<strong>44,08%</strong>), (2) <em>Hạn chế tầm quan sát & mệt mỏi vào Ban đêm / Rạng sáng</em> (<strong>26,54%</strong>), (3) <em>Xung đột giao cắt tại Đèn tín hiệu & Ngã tư nội đô</em> (<strong>14,79%</strong>), (4) <em>Xung đột vận tốc cao tại Nút giao lập thể Junction</em> (<strong>9,97%</strong> — tỷ lệ nghiêm trọng cao nhất <strong>58,7%</strong>), và (5) <em>Thời tiết xấu trực tiếp: Mưa trơn trượt & Sương mù giảm tầm nhìn</em> (<strong>4,62%</strong>).
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Tỷ trọng 5 Nhóm Nguyên nhân / Bối cảnh (K-Means)</div>
+                <div class="card-desc">Phân nhóm 99.999 vụ tai nạn theo cơ chế hình thành sự cố</div>
+              </div>
+              <span class="pill">K-Means Profiling</span>
+            </div>
+            <div id="chart-cause-pie" class="chart-tall"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Thống kê Tần suất các Yếu tố & Tình huống Góp phần</div>
+                <div class="card-desc">Trích xuất từ đặc điểm hạ tầng, thời tiết, khung giờ & văn bản hiện trường</div>
+              </div>
+              <span class="pill">Factor & Text Mining</span>
+            </div>
+            <div id="chart-factors-bar" class="chart-tall"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Bảng Thống kê 5 Nhóm Nguyên nhân Chủ yếu & Mức độ Hậu quả</div>
+              <div class="card-desc">Đối chiếu số lượng vụ, tỷ trọng (%), tỷ lệ tai nạn nghiêm trọng và thời lượng ùn tắc</div>
+            </div>
+            <span class="pill">Tổng hợp = 99.999 vụ (100%)</span>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nhóm nguyên nhân / Bối cảnh chính</th>
+                  <th>Cơ chế dẫn đến tai nạn</th>
+                  <th>Số vụ</th>
+                  <th>Tỷ trọng</th>
+                  <th>Tỷ lệ Nghiêm trọng</th>
+                  <th>Thời lượng TB</th>
+                </tr>
+              </thead>
+              <tbody id="cause-clusters-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Mức độ Ảnh hưởng đến Độ Nghiêm trọng (Random Forest Feature Importance)</div>
+              <div class="card-desc">Xếp hạng yếu tố nào quyết định một vụ va chạm trở nên nghiêm trọng (Severity 3–4)</div>
+            </div>
+            <span class="pill">Random Forest (81,19%)</span>
+          </div>
+          <div id="chart-imp" class="chart"></div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 3: PREDICTOR & MODEL BENCHMARK -->
+      <div id="ml-predict-view" style="display:none;">
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div class="card-title">Dự báo Mức độ Nghiêm trọng theo Tình huống</div>
+            </div>
+
+            <div class="chips">
+              <button class="chip" onclick="loadPreset('freeway_rush')">Mẫu 1: Cao tốc giờ cao điểm mưa</button>
+              <button class="chip" onclick="loadPreset('city_signal')">Mẫu 2: Đường nội đô có đèn tín hiệu</button>
+              <button class="chip" onclick="loadPreset('night_fog')">Mẫu 3: Nút giao ban đêm sương mù</button>
+              <button class="chip" onclick="loadPreset('highway_clear')">Mẫu 4: Quốc lộ cuối tuần trời quang</button>
+            </div>
+
+            <div class="form-2col">
+              <div class="field">
+                <label>Cấp tuyến đường</label>
+                <select id="ml-road">
+                  <option value="Interstate / Freeway">Cao tốc (Interstate / Freeway)</option>
+                  <option value="Highway / State Route">Quốc lộ (Highway)</option>
+                  <option value="Expressway / Boulevard">Đại lộ (Expressway)</option>
+                  <option value="Local Street / Road">Đường nội đô (Local Street)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Nhóm thời tiết</label>
+                <select id="ml-weather">
+                  <option value="Clear / Fair">Quang đãng (Clear)</option>
+                  <option value="Cloudy / Overcast">Nhiều mây (Cloudy)</option>
+                  <option value="Rain / Drizzle">Mưa (Rain)</option>
+                  <option value="Fog / Haze / Mist">Sương mù (Fog)</option>
+                  <option value="Snow / Ice">Tuyết / Băng (Snow)</option>
+                  <option value="Storm / Windy">Giông gió (Storm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Thời điểm Ngày / Đêm</label>
+                <select id="ml-daynight">
+                  <option value="Day">Ban ngày</option>
+                  <option value="Night">Ban đêm</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Bang</label>
+                <select id="ml-state">
+                  <option value="CA">California (CA)</option>
+                  <option value="OH">Ohio (OH)</option>
+                  <option value="WV">West Virginia (WV)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Giờ xảy ra (0–23h)</label>
+                <input type="number" id="ml-hour" min="0" max="23" value="17" />
+              </div>
+              <div class="field">
+                <label>Thứ (1=Thứ 2 .. 7=CN)</label>
+                <input type="number" id="ml-dow" min="1" max="7" value="3" />
+              </div>
+              <div class="field">
+                <label>Quãng đường ảnh hưởng (dặm)</label>
+                <input type="number" id="ml-dist" step="0.1" min="0" value="0.8" />
+              </div>
+              <div class="field">
+                <label>Tầm nhìn xa (dặm)</label>
+                <input type="number" id="ml-vis" step="0.5" min="0" value="4.0" />
+              </div>
+              <div class="field">
+                <label>Nhiệt độ (°F)</label>
+                <input type="number" id="ml-temp" value="58" />
+              </div>
+              <div class="field">
+                <label>Độ ẩm (%)</label>
+                <input type="number" id="ml-hum" min="0" max="100" value="78" />
+              </div>
+            </div>
+
+            <div class="checks">
+              <label><input type="checkbox" id="chk-junction" checked /> Nút giao</label>
+              <label><input type="checkbox" id="chk-signal" /> Đèn tín hiệu</label>
+              <label><input type="checkbox" id="chk-crossing" /> Vạch sang đường</label>
+              <label><input type="checkbox" id="chk-stop" /> Biển dừng</label>
+              <label><input type="checkbox" id="chk-railway" /> Đường sắt</label>
+            </div>
+
+            <button class="btn" style="width:100%; padding:11px; font-size:0.92rem;" onclick="predictSeverity()">
+              Dự đoán Mức độ Nghiêm trọng
+            </button>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Kết quả Dự báo</div>
+                <span class="pill">Random Forest (81,19%)</span>
+              </div>
+
+              <div class="result-banner" id="res-banner">
+                <div style="font-size:0.78rem; font-weight:600; color:#475569;">MỨC ĐỘ DỰ BÁO</div>
+                <div class="result-severity" id="pred-label">--</div>
+                <div style="font-size:0.88rem; font-weight:600; margin-top:4px;" id="pred-conf">Độ tin cậy: --%</div>
+                <div style="font-size:0.82rem; color:#475569; margin-top:6px;" id="pred-desc"></div>
+              </div>
+
+              <div id="chart-proba" style="width:100%; height:180px;"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-head">
+                <div class="card-title">Độ chính xác 4 Mô hình Phân lớp (Test = 20.000 vụ)</div>
+              </div>
+              <div class="table-box">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mô hình</th>
+                      <th>Accuracy</th>
+                      <th>Weighted F1</th>
+                      <th>Thời gian</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ml-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PANE 3: DATA WAREHOUSE SCHEMA (18 TABLES INTERACTIVE EXPLORER)     -->
+    <!-- ================================================================== -->
+    <section id="pane-schema" class="pane">
+      <div class="page-header">
+        <div>
+          <h2>Kiến trúc Kho dữ liệu Galaxy-Snowflake (18 Bảng)</h2>
+          <p>Sơ đồ liên kết khóa ngoại trực quan giữa 5 bảng Fact (Galaxy) và 12 bảng Dimension (2 nhánh Snowflake)</p>
+        </div>
+        <div class="sub-switch">
+          <button class="sub-btn active" onclick="switchSchemaSub('schema-diagram-view', this)">1. Sơ đồ Liên kết & Tra cứu Bảng</button>
+          <button class="sub-btn" onclick="switchSchemaSub('schema-etl-view', this)">2. Quy trình ETL & Đối soát</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 1: INTERACTIVE ER / GALAXY-SNOWFLAKE DIAGRAM + LIVE TABLE INSPECTOR -->
+      <div id="schema-diagram-view">
+        <div class="card">
+          <div class="card-head" style="flex-wrap:wrap;">
+            <div>
+              <div class="card-title">Sơ đồ Quan hệ Galaxy-Snowflake (Nhấp vào bất kỳ bảng nào để xem cột PK/FK & dữ liệu thật)</div>
+              <div class="card-desc">Bấm các nút bên dưới để làm nổi bật từng nhánh Snowflake hoặc từng bảng Fact trong chòm sao</div>
+            </div>
+            <div style="display:flex; gap:10px; font-size:0.76rem; font-weight:600; flex-wrap:wrap;">
+              <span style="color:#dc2626;">● 5 Bảng Fact (Galaxy)</span>
+              <span style="color:#059669;">● 6 Bảng Phân cấp Snowflake</span>
+              <span style="color:#2563eb;">● 6 Chiều dùng chung</span>
+              <span style="color:#d97706;">● 1 Bảng Staging</span>
+            </div>
+          </div>
+
+          <div class="chips" id="schema-focus-bar" style="margin-bottom:10px;">
+            <button class="chip" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;" onclick="focusSchema('all', this)">Toàn bộ 18 bảng</button>
+            <button class="chip" onclick="focusSchema('snowflake', this)">Chỉ xem 2 Nhánh Snowflake</button>
+            <button class="chip" onclick="focusSchema('FactAccident', this)">FactAccident (Chi tiết)</button>
+            <button class="chip" onclick="focusSchema('FactWeatherImpact', this)">FactWeatherImpact (Thời tiết)</button>
+            <button class="chip" onclick="focusSchema('FactTrafficTime', this)">FactTrafficTime (Khung giờ)</button>
+            <button class="chip" onclick="focusSchema('FactRoadSafety', this)">FactRoadSafety (Hạ tầng)</button>
+            <button class="chip" onclick="focusSchema('FactSeveritySummary', this)">FactSeveritySummary (Tổng hợp)</button>
+          </div>
+
+          <div class="er-stage" id="er-stage">
+            <svg id="er-svg-overlay"></svg>
+            <div class="er-board" id="er-board">
+              <!-- Column 1: 2 Snowflake Hierarchies + Staging -->
+              <div class="er-zone">
+                <div class="er-zone-label" style="color:#059669;">2 Nhánh Phân Cấp Snowflake</div>
+                <div class="snow-box">
+                  <div class="snow-box-title">Phân cấp Địa lý (4 tầng)</div>
+                  <div class="er-node snow" id="node-DimLocation" onclick="selectErTable('DimLocation')"></div>
+                  <div class="snow-arrow">↓ FK: CityKey</div>
+                  <div class="er-node snow" id="node-DimCity" onclick="selectErTable('DimCity')"></div>
+                  <div class="snow-arrow">↓ FK: CountyKey</div>
+                  <div class="er-node snow" id="node-DimCounty" onclick="selectErTable('DimCounty')"></div>
+                  <div class="snow-arrow">↓ FK: StateKey</div>
+                  <div class="er-node snow" id="node-DimState" onclick="selectErTable('DimState')"></div>
+                </div>
+
+                <div class="snow-box" style="margin-top:4px;">
+                  <div class="snow-box-title">Phân cấp Thời tiết (2 tầng)</div>
+                  <div class="er-node snow" id="node-DimWeather" onclick="selectErTable('DimWeather')"></div>
+                  <div class="snow-arrow">↓ FK: WeatherGroupKey</div>
+                  <div class="er-node snow" id="node-DimWeatherGroup" onclick="selectErTable('DimWeatherGroup')"></div>
+                </div>
+
+                <div style="margin-top:4px;">
+                  <div class="er-zone-label" style="color:#d97706;">Vùng Đệm Nguồn (Staging)</div>
+                  <div class="er-node stg" id="node-StgAccident" onclick="selectErTable('StgAccident')"></div>
+                </div>
+              </div>
+
+              <!-- Column 2: 5 Galaxy Fact Tables -->
+              <div class="er-zone" style="justify-content:space-around; gap:14px;">
+                <div class="er-zone-label" style="color:#dc2626;">Chòm Sao 5 Bảng Fact (Galaxy)</div>
+                <div class="er-node fact" id="node-FactAccident" onclick="selectErTable('FactAccident')"></div>
+                <div class="er-node fact" id="node-FactWeatherImpact" onclick="selectErTable('FactWeatherImpact')"></div>
+                <div class="er-node fact" id="node-FactTrafficTime" onclick="selectErTable('FactTrafficTime')"></div>
+                <div class="er-node fact" id="node-FactRoadSafety" onclick="selectErTable('FactRoadSafety')"></div>
+                <div class="er-node fact" id="node-FactSeveritySummary" onclick="selectErTable('FactSeveritySummary')"></div>
+              </div>
+
+              <!-- Column 3: 6 Shared Conformed Dimensions -->
+              <div class="er-zone" style="gap:11px;">
+                <div class="er-zone-label" style="color:#2563eb;">6 Chiều Dùng Chung (Shared)</div>
+                <div class="er-node" id="node-DimDate" onclick="selectErTable('DimDate')"></div>
+                <div class="er-node" id="node-DimTime" onclick="selectErTable('DimTime')"></div>
+                <div class="er-node" id="node-DimRoadFeature" onclick="selectErTable('DimRoadFeature')"></div>
+                <div class="er-node" id="node-DimEnvironment" onclick="selectErTable('DimEnvironment')"></div>
+                <div class="er-node" id="node-DimSeverity" onclick="selectErTable('DimSeverity')"></div>
+                <div class="er-node" id="node-DimSource" onclick="selectErTable('DimSource')"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE TABLE INSPECTOR -->
+        <div class="card" id="table-inspector-card">
+          <div class="card-head" style="flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size:0.82rem; font-weight:600; color:var(--muted);">Đang xem bảng:</span>
+              <select id="inspector-table-select" style="font-weight:700; color:var(--primary);" onchange="inspectTable(this.value)"></select>
+              <span class="pill" id="insp-group-pill">--</span>
+              <span class="pill" style="background:#ecfdf5;color:#059669;" id="insp-rows-pill">-- dòng</span>
+            </div>
+            <div class="sub-switch">
+              <button class="sub-btn active" onclick="switchInspectorTab('insp-cols-box', this)">Cấu trúc Cột (PK / FK)</button>
+              <button class="sub-btn" onclick="switchInspectorTab('insp-sample-box', this)">Dữ liệu Mẫu trong MySQL</button>
+            </div>
+          </div>
+
+          <div class="insight-callout" style="margin-bottom:14px;">
+            <div><strong>Độ mịn (Grain):</strong> <span id="insp-grain">--</span></div>
+            <div style="margin-top:3px;"><strong>Vai trò trong Kho dữ liệu:</strong> <span id="insp-purpose">--</span></div>
+          </div>
+
+          <div id="insp-cols-box">
+            <div class="table-box" style="max-height:300px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tên cột</th>
+                    <th>Kiểu dữ liệu MySQL</th>
+                    <th>Loại khóa</th>
+                    <th>Tham chiếu Khóa ngoại (FK → PK)</th>
+                    <th>Cho phép NULL</th>
+                  </tr>
+                </thead>
+                <tbody id="insp-cols-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="insp-sample-box" style="display:none;">
+            <div class="table-box" style="max-height:300px;">
+              <table id="insp-sample-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: ETL PIPELINE & DATA QUALITY RECONCILIATION -->
+      <div id="schema-etl-view" style="display:none;">
+        <div class="insight-callout">
+          <strong>Đối soát toàn vẹn số liệu ETL (100% Khớp):</strong>
+          Tổng số vụ từ file gốc <code>AccidentCleanedExel.xlsx</code> → bảng đệm <code>StgAccident</code> → 5 bảng Fact (<code>FactAccident</code>, <code>FactWeatherImpact</code>, <code>FactRoadSafety</code>, <code>FactTrafficTime</code>, <code>FactSeveritySummary</code>) đều bằng đúng <strong>99.999 sự kiện</strong>.
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Thống kê Số lượng Bản ghi của 18 Bảng trong MySQL</div>
+              <div class="card-desc">Phân nhóm theo tầng kiến trúc Kho dữ liệu</div>
+            </div>
+            <span class="pill">DW_TrafficAccident</span>
+          </div>
+          <div class="arch-grid">
+            <div class="arch-col">
+              <h4><span>2 Nhánh Snowflake (6 bảng)</span> <span style="color:var(--success);">Phân cấp</span></h4>
+              <div id="list-snowflake"></div>
+            </div>
+            <div class="arch-col">
+              <h4><span>Chòm sao Fact (5 bảng)</span> <span style="color:var(--danger);">Galaxy</span></h4>
+              <div id="list-facts"></div>
+            </div>
+            <div class="arch-col">
+              <h4><span>Chiều dùng chung & Staging (7 bảng)</span> <span style="color:var(--primary);">Shared</span></h4>
+              <div id="list-shared"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Báo cáo Làm sạch Dữ liệu thiếu (ETL Data Quality)</div>
+              <div class="card-desc">Đối chiếu các cột có giá trị NULL trước và sau khi chạy pipeline Python ETL</div>
+            </div>
+            <span class="pill">99.999 bản ghi</span>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tên cột gốc</th>
+                  <th>Số dòng thiếu</th>
+                  <th>Tỷ lệ</th>
+                  <th>Cách xử lý trong ETL</th>
+                  <th>Sau xử lý</th>
+                </tr>
+              </thead>
+              <tbody id="etl-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PANE 4: CLEAN OLAP SQL RUNNER                                      -->
+    <!-- ================================================================== -->
+    <section id="pane-sql" class="pane">
+      <div class="page-header">
+        <div>
+          <h2>Truy vấn OLAP trực tiếp trên MySQL</h2>
+          <p>Chọn câu truy vấn để chạy trực tiếp trên CSDL <code>DW_TrafficAccident</code> khi demo với giảng viên</p>
+        </div>
+        <span class="pill" id="sql-meta-pill">-- dòng · -- ms</span>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <select id="sql-select" style="flex:1; min-width:260px; font-weight:600;" onchange="runSelectedQuery()"></select>
+          <button class="btn" onclick="runSelectedQuery()">Chạy truy vấn SQL</button>
+        </div>
+        <p id="sql-desc" style="font-size:0.83rem; color:var(--muted); margin-top:10px;"></p>
+
+        <pre class="sql-pre" id="sql-code"></pre>
+
+        <div class="table-box">
+          <table id="sql-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const charts = {};
+    let olapDataCache = null;
+    let mlInsightsCache = null;
+    let mlMetricsCache = null;
+    let archDataCache = null;
+    let currentSchemaFocus = 'all';
+    let leafletMap = null;
+
+    function chart(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      if (!charts[id]) charts[id] = echarts.init(el);
+      return charts[id];
+    }
+    window.addEventListener('resize', () => {
+      Object.values(charts).forEach(c => c && c.resize());
+      if (leafletMap) leafletMap.invalidateSize();
+      if (archDataCache && document.getElementById('pane-schema').classList.contains('active')) {
+        renderSchemaGraph(currentSchemaFocus);
+      }
+    });
+    const fmt = n => Number(n || 0).toLocaleString('vi-VN');
+
+    function openPane(id, btn) {
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      setTimeout(() => {
+        Object.values(charts).forEach(c => c && c.resize());
+        if (id === 'pane-ml') {
+          initHotspotMap();
+          if (leafletMap) leafletMap.invalidateSize();
+        }
+        if (id === 'pane-schema' && archDataCache) {
+          renderSchemaGraph(currentSchemaFocus);
+        }
+      }, 60);
+    }
+
+    function switchSchemaSub(viewId, btn) {
+      document.getElementById('schema-diagram-view').style.display = viewId === 'schema-diagram-view' ? 'block' : 'none';
+      document.getElementById('schema-etl-view').style.display = viewId === 'schema-etl-view' ? 'block' : 'none';
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 50);
+    }
+
+    function switchInspectorTab(boxId, btn) {
+      document.getElementById('insp-cols-box').style.display = boxId === 'insp-cols-box' ? 'block' : 'none';
+      document.getElementById('insp-sample-box').style.display = boxId === 'insp-sample-box' ? 'block' : 'none';
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function switchChartView(viewId, btn) {
+      document.getElementById('view-time').style.display = viewId === 'view-time' ? 'block' : 'none';
+      document.getElementById('view-factors').style.display = viewId === 'view-factors' ? 'block' : 'none';
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (olapDataCache) renderAllCharts(olapDataCache);
+      setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 50);
+    }
+
+    function switchMlView(viewId, btn) {
+      ['ml-where-view', 'ml-cause-view', 'ml-predict-view'].forEach(id => {
+        document.getElementById(id).style.display = (id === viewId) ? 'block' : 'none';
+      });
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setTimeout(() => {
+        if (mlInsightsCache) renderMlInsights(mlInsightsCache);
+        if (mlMetricsCache) renderMlMetrics(mlMetricsCache);
+        Object.values(charts).forEach(c => c && c.resize());
+        if (viewId === 'ml-where-view' && leafletMap) leafletMap.invalidateSize();
+      }, 60);
+    }
+
+    function resetFilters() {
+      ['f-year', 'f-state', 'f-weather', 'f-road'].forEach(id => document.getElementById(id).value = 'all');
+      reloadOlap();
+    }
+
+    let selectedErTable = 'FactAccident';
+
+    const TABLE_SHORT_TAGS = {
+      StgAccident: 'Staging ETL',
+      FactAccident: '8 FK · Chi tiết',
+      FactWeatherImpact: '3 FK · Thời tiết',
+      FactTrafficTime: '3 FK · Khung giờ',
+      FactRoadSafety: '4 FK · Hạ tầng',
+      FactSeveritySummary: '5 FK · Tổng hợp',
+      DimLocation: 'Tầng 1 · Lá',
+      DimCity: 'Tầng 2 · TP',
+      DimCounty: 'Tầng 3 · Quận',
+      DimState: 'Tầng 4 · Bang',
+      DimWeather: 'Tầng 1 · Lá',
+      DimWeatherGroup: 'Tầng 2 · Nhóm',
+      DimDate: 'PK: DateKey',
+      DimTime: 'PK: TimeKey',
+      DimRoadFeature: 'PK: RoadFeatureKey',
+      DimEnvironment: 'PK: EnvironmentKey',
+      DimSeverity: 'PK: SeverityKey',
+      DimSource: 'PK: SourceKey',
+    };
+
+    function populateErCards() {
+      if (!archDataCache) return;
+      (archDataCache.tables || []).forEach(t => {
+        const el = document.getElementById('node-' + t.table);
+        if (!el) return;
+        const tag = TABLE_SHORT_TAGS[t.table] || '';
+        el.innerHTML = `
+          <div class="er-node-name">${t.table}</div>
+          <div class="er-node-sub"><span>${tag}</span><strong>${fmt(t.rows)}</strong></div>
+        `;
+      });
+    }
+
+    function selectErTable(tableName) {
+      selectedErTable = tableName;
+      document.getElementById('inspector-table-select').value = tableName;
+      inspectTable(tableName);
+      // Highlight this table's connections cleanly
+      currentSchemaFocus = tableName;
+      document.querySelectorAll('#schema-focus-bar .chip').forEach(c => {
+        const match = c.getAttribute('onclick') && c.getAttribute('onclick').includes(`'${tableName}'`);
+        c.style.background = match ? '#eff6ff' : '#f1f5f9';
+        c.style.color = match ? '#1d4ed8' : '#334155';
+        c.style.borderColor = match ? '#bfdbfe' : '#e2e8f0';
+      });
+      renderSchemaGraph(tableName);
+    }
+
+    function focusSchema(mode, btn) {
+      currentSchemaFocus = mode;
+      if (btn) {
+        document.querySelectorAll('#schema-focus-bar .chip').forEach(c => {
+          c.style.background = '#f1f5f9';
+          c.style.color = '#334155';
+          c.style.borderColor = '#e2e8f0';
+        });
+        btn.style.background = '#eff6ff';
+        btn.style.color = '#1d4ed8';
+        btn.style.borderColor = '#bfdbfe';
+      }
+      if (mode !== 'all' && mode !== 'snowflake') {
+        selectedErTable = mode;
+        document.getElementById('inspector-table-select').value = mode;
+        inspectTable(mode);
+      } else if (mode === 'snowflake') {
+        selectedErTable = 'DimLocation';
+        document.getElementById('inspector-table-select').value = 'DimLocation';
+        inspectTable('DimLocation');
+      }
+      renderSchemaGraph(mode);
+    }
+
+    function renderSchemaGraph(mode) {
+      if (!archDataCache) return;
+      populateErCards();
+
+      const tables = archDataCache.tables || [];
+      const relations = archDataCache.relations || [];
+      const activeNodes = new Set();
+      const activeFactEdges = [];
+
+      if (mode === 'all') {
+        tables.forEach(t => activeNodes.add(t.table));
+        relations.forEach(r => {
+          if (r.kind === 'fact') activeFactEdges.push({ ...r, strong: r.source === selectedErTable || r.target === selectedErTable });
+        });
+      } else if (mode === 'snowflake') {
+        ['DimState','DimCounty','DimCity','DimLocation','DimWeatherGroup','DimWeather'].forEach(n => activeNodes.add(n));
+      } else {
+        activeNodes.add(mode);
+        relations.forEach(r => {
+          if (r.source === mode || r.target === mode) {
+            activeNodes.add(r.source);
+            activeNodes.add(r.target);
+            if (r.kind === 'fact') activeFactEdges.push({ ...r, strong: true });
+          }
+        });
+        // Propagate up/down Snowflake hierarchy for connected Snowflake nodes
+        let changed = true;
+        while (changed) {
+          changed = false;
+          relations.forEach(r => {
+            if (r.kind === 'snowflake' && activeNodes.has(r.source) && !activeNodes.has(r.target)) {
+              activeNodes.add(r.target);
+              changed = true;
+            }
+          });
+        }
+      }
+
+      // Apply card highlight / dim classes
+      tables.forEach(t => {
+        const el = document.getElementById('node-' + t.table);
+        if (!el) return;
+        el.classList.toggle('dimmed', !activeNodes.has(t.table));
+        el.classList.toggle('selected', t.table === selectedErTable);
+      });
+
+      // Draw smooth SVG Bezier curves across the 3 columns
+      const stage = document.getElementById('er-stage');
+      const board = document.getElementById('er-board');
+      const svg = document.getElementById('er-svg-overlay');
+      if (!stage || !board || !svg) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width < 50) return;
+
+      const totalW = Math.max(stage.scrollWidth, stage.clientWidth);
+      const totalH = Math.max(stage.scrollHeight, stage.clientHeight);
+      svg.setAttribute('width', totalW);
+      svg.setAttribute('height', totalH);
+      svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+
+      const snowSet = new Set(['DimLocation','DimCity','DimCounty','DimState','DimWeather','DimWeatherGroup']);
+      const paths = [];
+
+      activeFactEdges.forEach(edge => {
+        const srcEl = document.getElementById('node-' + edge.source);
+        const dstEl = document.getElementById('node-' + edge.target);
+        if (!srcEl || !dstEl) return;
+
+        const r1 = srcEl.getBoundingClientRect();
+        const r2 = dstEl.getBoundingClientRect();
+        const isLeftTarget = snowSet.has(edge.target);
+
+        const x1 = (isLeftTarget ? r1.left : r1.right) - stageRect.left + stage.scrollLeft;
+        const y1 = (r1.top + r1.height / 2) - stageRect.top + stage.scrollTop;
+        const x2 = (isLeftTarget ? r2.right : r2.left) - stageRect.left + stage.scrollLeft;
+        const y2 = (r2.top + r2.height / 2) - stageRect.top + stage.scrollTop;
+        const mx = (x1 + x2) / 2;
+
+        const color = isLeftTarget ? '#059669' : '#2563eb';
+        const opacity = edge.strong ? '0.85' : '0.22';
+        const width = edge.strong ? '2' : '1.2';
+
+        paths.push(
+          `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-opacity="${opacity}" />`,
+          `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${edge.strong ? 3 : 2}" fill="${color}" fill-opacity="${opacity}" />`
+        );
+      });
+
+      svg.innerHTML = paths.join('');
+    }
+
+    async function inspectTable(tableName) {
+      if (!tableName) return;
+      const res = await fetch('/api/table/' + encodeURIComponent(tableName));
+      const d = await res.json();
+      if (!d.ok) return;
+
+      document.getElementById('insp-group-pill').textContent = d.group;
+      document.getElementById('insp-rows-pill').textContent = `${fmt(d.rows)} dòng`;
+      document.getElementById('insp-grain').textContent = d.grain;
+      document.getElementById('insp-purpose').textContent = d.purpose;
+
+      // Render columns with PK/FK badges
+      document.getElementById('insp-cols-tbody').innerHTML = (d.columns || []).map(c => {
+        let keyBadge = '<span style="color:#94a3b8;">Thuộc tính / Độ đo</span>';
+        if (c.col_key === 'PRI') {
+          keyBadge = '<span style="background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:999px;font-weight:700;font-size:0.74rem;">PK (Khóa chính)</span>';
+        } else if (c.ref_table) {
+          keyBadge = '<span style="background:#eff6ff;color:#1d4ed8;padding:2px 8px;border-radius:999px;font-weight:700;font-size:0.74rem;">FK (Khóa ngoại)</span>';
+        } else if (c.col_key === 'UNI') {
+          keyBadge = '<span style="background:#f1f5f9;color:#334155;padding:2px 8px;border-radius:999px;font-weight:600;font-size:0.74rem;">UNIQUE</span>';
+        }
+        const refText = c.ref_table ? `<code>${c.ref_table}(${c.ref_col})</code>` : '—';
+        return `
+          <tr>
+            <td><code>${c.col_name}</code></td>
+            <td><code>${c.col_type}</code></td>
+            <td>${keyBadge}</td>
+            <td>${refText}</td>
+            <td>${c.is_nullable}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render 8 live sample rows
+      const cols = d.sample_columns || [];
+      document.querySelector('#insp-sample-table thead').innerHTML =
+        '<tr>' + cols.map(col => `<th>${col}</th>`).join('') + '</tr>';
+      document.querySelector('#insp-sample-table tbody').innerHTML =
+        (d.sample_rows || []).map(r => (
+          '<tr>' + cols.map(col => `<td>${r[col] ?? 'NULL'}</td>`).join('') + '</tr>'
+        )).join('');
+    }
+
+    // 1. Architecture
+    async function loadArch() {
+      const res = await fetch('/api/architecture');
+      const d = await res.json();
+      archDataCache = d;
+      populateErCards();
+
+      const dot = document.getElementById('db-dot');
+      const txt = document.getElementById('db-text');
+      if (d.mysql_connected) {
+        dot.classList.remove('offline');
+        txt.textContent = 'MySQL: DW_TrafficAccident';
+      } else {
+        dot.classList.add('offline');
+        txt.textContent = 'Offline Cache';
+      }
+
+      const sel = document.getElementById('inspector-table-select');
+      sel.innerHTML = (d.tables || []).map(t => (
+        `<option value="${t.table}">${t.table} (${t.group} · ${fmt(t.rows)} dòng)</option>`
+      )).join('');
+      sel.value = 'FactAccident';
+      inspectTable('FactAccident');
+
+      const sBox = document.getElementById('list-snowflake');
+      const fBox = document.getElementById('list-facts');
+      const cBox = document.getElementById('list-shared');
+      sBox.innerHTML = ''; fBox.innerHTML = ''; cBox.innerHTML = '';
+
+      (d.tables || []).forEach(t => {
+        const div = document.createElement('div');
+        const isFact = t.category.includes('Fact');
+        const isSnow = t.category.includes('Snowflake');
+        div.className = 'tbl-row' + (isFact ? ' fact' : isSnow ? ' snow' : '');
+        div.style.cursor = 'pointer';
+        div.onclick = () => {
+          document.querySelector('#pane-schema .sub-switch .sub-btn').click();
+          sel.value = t.table;
+          inspectTable(t.table);
+        };
+        div.innerHTML = `<code>${t.table}</code><span class="tbl-count">${fmt(t.rows)} dòng</span>`;
+        if (isFact) fBox.appendChild(div);
+        else if (isSnow) sBox.appendChild(div);
+        else cBox.appendChild(div);
+      });
+
+      const missing = (d.etl_summary && d.etl_summary.missing_columns_before) || [];
+      document.getElementById('etl-tbody').innerHTML = missing.map(m => `
+        <tr>
+          <td><code>${m.Column_Name}</code></td>
+          <td>${fmt(m.Missing_Before)}</td>
+          <td>${m.Missing_Percent_Before}%</td>
+          <td>${m.Action_Taken}</td>
+          <td style="color:var(--success);font-weight:700;">${fmt(m.Missing_After)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 2. OLAP Charts
+    async function reloadOlap() {
+      const qs = new URLSearchParams({
+        year: document.getElementById('f-year').value,
+        state: document.getElementById('f-state').value,
+        weather_group: document.getElementById('f-weather').value,
+        road_category: document.getElementById('f-road').value,
+      });
+      const res = await fetch('/api/olap/dashboard?' + qs.toString());
+      const d = await res.json();
+      olapDataCache = d;
+
+      const k = d.kpis || {};
+      const total = Number(k.total_accidents || 0);
+      const sev = Number(k.severe_accidents || 0);
+      const pct = total ? ((sev / total) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpi-total').textContent = fmt(total);
+      document.getElementById('kpi-severe').textContent = fmt(sev);
+      document.getElementById('kpi-severe-pct').textContent = `Chiếm ${pct}% tổng số vụ`;
+      document.getElementById('kpi-dur').textContent = `${k.avg_duration || 0} phút`;
+      document.getElementById('kpi-avg-sev').textContent = k.avg_severity || 0;
+      document.getElementById('kpi-geo').textContent = `${fmt(k.total_cities)} thành phố`;
+      document.getElementById('kpi-counties').textContent = `Thuộc ${fmt(k.total_counties)} quận/hạt`;
+
+      renderAllCharts(d);
+    }
+
+    function renderAllCharts(d) {
+      const mRows = d.monthly || [];
+      chart('chart-monthly').setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['Số vụ', '% Nghiêm trọng'], bottom: 0 },
+        grid: { left: 50, right: 45, top: 20, bottom: 40 },
+        xAxis: { type: 'category', data: mRows.map(r => r.ym) },
+        yAxis: [
+          { type: 'value' },
+          { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { show: false } }
+        ],
+        series: [
+          { name: 'Số vụ', type: 'bar', data: mRows.map(r => Number(r.total_accidents)), itemStyle: { color: '#3b82f6', borderRadius: [4,4,0,0] } },
+          { name: '% Nghiêm trọng', type: 'line', yAxisIndex: 1, smooth: true, data: mRows.map(r => Number(r.severe_pct)), itemStyle: { color: '#ef4444' }, lineStyle: { width: 2.5 } }
+        ]
+      });
+
+      const cRows = (d.top_cities || []).slice(0, 10).reverse();
+      chart('chart-cities').setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 135, right: 45, top: 10, bottom: 25 },
+        xAxis: { type: 'value' },
+        yAxis: { type: 'category', data: cRows.map(r => `${r.city_name} (${r.state_code})`) },
+        series: [{
+          type: 'bar',
+          data: cRows.map(r => Number(r.total_accidents)),
+          itemStyle: { color: '#10b981', borderRadius: [0,4,4,0] },
+          label: { show: true, position: 'right' }
+        }]
+      });
+
+      const hRows = d.heatmap || [];
+      const hours = Array.from({length: 24}, (_, i) => `${i}h`);
+      const days = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
+      const pts = hRows.map(r => [Number(r.hr), Number(r.dow_num) - 1, Number(r.total_accidents)]);
+      const maxH = pts.reduce((m, p) => Math.max(m, p[2]), 100);
+      chart('chart-heatmap').setOption({
+        tooltip: { formatter: p => `${days[p.data[1]]} (${hours[p.data[0]]}): <b>${fmt(p.data[2])} vụ</b>` },
+        grid: { left: 80, right: 25, top: 15, bottom: 50 },
+        xAxis: { type: 'category', data: hours },
+        yAxis: { type: 'category', data: days },
+        visualMap: {
+          min: 0, max: maxH, orient: 'horizontal', left: 'center', bottom: 0,
+          inRange: { color: ['#eff6ff', '#93c5fd', '#3b82f6', '#f59e0b', '#ef4444'] }
+        },
+        series: [{ type: 'heatmap', data: pts }]
+      });
+
+      const rcRows = d.road_categories || [];
+      chart('chart-road-cat').setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['Mức 2 (Trung bình)', 'Mức 3 (Nghiêm trọng)', '% Mức 3–4'], bottom: 0 },
+        grid: { left: 50, right: 45, top: 20, bottom: 45 },
+        xAxis: { type: 'category', data: rcRows.map(r => r.road_category.split('/')[0].trim()) },
+        yAxis: [
+          { type: 'value' },
+          { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { show: false } }
+        ],
+        series: [
+          { name: 'Mức 2 (Trung bình)', type: 'bar', stack: 's', data: rcRows.map(r => Number(r.sev2)), itemStyle: { color: '#60a5fa' } },
+          { name: 'Mức 3 (Nghiêm trọng)', type: 'bar', stack: 's', data: rcRows.map(r => Number(r.sev3)), itemStyle: { color: '#f97316' } },
+          { name: '% Mức 3–4', type: 'line', yAxisIndex: 1, data: rcRows.map(r => Number(r.severe_pct)), itemStyle: { color: '#dc2626' }, lineStyle: { width: 2.5 } }
+        ]
+      });
+
+      const wRows = d.weather_stats || [];
+      chart('chart-weather').setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['Số vụ', '% Nghiêm trọng'], bottom: 0 },
+        grid: { left: 50, right: 45, top: 20, bottom: 45 },
+        xAxis: { type: 'category', data: wRows.map(r => r.weather_group.split('/')[0].trim()) },
+        yAxis: [
+          { type: 'value' },
+          { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { show: false } }
+        ],
+        series: [
+          { name: 'Số vụ', type: 'bar', data: wRows.map(r => Number(r.total_accidents)), itemStyle: { color: '#6366f1', borderRadius: [4,4,0,0] } },
+          { name: '% Nghiêm trọng', type: 'line', yAxisIndex: 1, data: wRows.map(r => Number(r.severe_pct)), itemStyle: { color: '#f59e0b' }, lineStyle: { width: 2.5 } }
+        ]
+      });
+
+      const rfRows = (d.road_features || []).slice(0, 7).reverse();
+      chart('chart-road-feat').setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['Ban ngày', 'Ban đêm'], bottom: 0 },
+        grid: { left: 165, right: 20, top: 15, bottom: 40 },
+        xAxis: { type: 'value' },
+        yAxis: { type: 'category', data: rfRows.map(r => r.road_feature) },
+        series: [
+          { name: 'Ban ngày', type: 'bar', stack: 't', data: rfRows.map(r => Number(r.day_accidents)), itemStyle: { color: '#fbbf24' } },
+          { name: 'Ban đêm', type: 'bar', stack: 't', data: rfRows.map(r => Number(r.night_accidents)), itemStyle: { color: '#4f46e5' } }
+        ]
+      });
+
+      const pRows = d.periods || [];
+      chart('chart-period').setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 50, right: 20, top: 20, bottom: 35 },
+        xAxis: { type: 'category', data: pRows.map(r => r.period_name.split('(')[0].trim()) },
+        yAxis: { type: 'value' },
+        series: [{
+          type: 'bar',
+          barWidth: '45%',
+          data: pRows.map(r => Number(r.total_accidents)),
+          itemStyle: { color: '#0ea5e9', borderRadius: [5,5,0,0] },
+          label: { show: true, position: 'top' }
+        }]
+      });
+    }
+
+    // 3. ML Hotspots, Causes & Severity
+    async function loadMlAll() {
+      const [resMetrics, resInsights] = await Promise.all([
+        fetch('/api/ml/metrics'),
+        fetch('/api/ml/insights')
+      ]);
+      mlMetricsCache = await resMetrics.json();
+      mlInsightsCache = await resInsights.json();
+
+      renderMlInsights(mlInsightsCache);
+      renderMlMetrics(mlMetricsCache);
+      predictSeverity();
+    }
+
+    function initHotspotMap() {
+      if (leafletMap || !mlInsightsCache || typeof L === 'undefined') return;
+      const sp = mlInsightsCache.spatial_hotspots || {};
+      leafletMap = L.map('hotspot-map').setView([36.2, -119.5], 6);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(leafletMap);
+
+      // Draw sampled individual accident dots lightly
+      (sp.sample_points || []).forEach(pt => {
+        L.circleMarker([pt.lat, pt.lng], {
+          radius: 2.5,
+          color: pt.sev >= 3 ? '#ef4444' : '#3b82f6',
+          fillOpacity: 0.45,
+          weight: 0
+        }).addTo(leafletMap);
+      });
+
+      // Draw K-Means cluster hotspot bubbles
+      (sp.clusters || []).forEach(c => {
+        const radiusPx = Math.max(14, Math.min(44, Math.sqrt(c.accident_count) * 0.24));
+        const circle = L.circleMarker([c.center_lat, c.center_lng], {
+          radius: radiusPx,
+          color: '#b91c1c',
+          fillColor: '#ef4444',
+          fillOpacity: 0.35,
+          weight: 2
+        }).addTo(leafletMap);
+
+        circle.bindPopup(`
+          <div style="font-size:13px;line-height:1.45;">
+            <strong>#${c.rank}. ${c.region_name}</strong><br/>
+            Số vụ: <b>${fmt(c.accident_count)}</b> (${c.share_pct}%)<br/>
+            Tỷ lệ nghiêm trọng: <b>${c.severe_pct}%</b><br/>
+            Tuyến điểm đen: <code>${c.top_streets.join(', ')}</code>
+          </div>
+        `);
+      });
+    }
+
+    function renderMlInsights(ins) {
+      const sp = ins.spatial_hotspots || {};
+      const ca = ins.cause_analysis || {};
+
+      // Table 1: 7 Spatial Clusters
+      document.getElementById('cluster-geo-tbody').innerHTML = (sp.clusters || []).map(c => `
+        <tr>
+          <td><strong>#${c.rank}</strong></td>
+          <td><strong>${c.region_name}</strong></td>
+          <td>${fmt(c.accident_count)}</td>
+          <td><strong style="color:var(--primary);">${c.share_pct}%</strong></td>
+          <td style="color:${c.severe_pct >= 50 ? 'var(--danger)' : 'inherit'};font-weight:600;">${c.severe_pct}%</td>
+          <td>${c.avg_duration_min} phút</td>
+          <td><code>${c.top_streets.join(', ')}</code></td>
+        </tr>
+      `).join('');
+
+      // Chart: Top 10 Blackspot Corridors
+      const corr = (sp.top_corridors || []).slice(0, 10).reverse();
+      chart('chart-corridors').setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['Số vụ tai nạn', '% Mức 3–4'], bottom: 0 },
+        grid: { left: 120, right: 45, top: 15, bottom: 40 },
+        xAxis: [
+          { type: 'value', name: 'Số vụ' },
+          { type: 'value', max: 100, axisLabel: { formatter: '{value}%' }, splitLine: { show: false } }
+        ],
+        yAxis: { type: 'category', data: corr.map(r => `${r.corridor} (${r.top_city})`) },
+        series: [
+          { name: 'Số vụ tai nạn', type: 'bar', data: corr.map(r => r.accident_count), itemStyle: { color: '#ef4444', borderRadius: [0,4,4,0] } },
+          { name: '% Mức 3–4', type: 'line', xAxisIndex: 1, data: corr.map(r => r.severe_pct), itemStyle: { color: '#1d4ed8' }, lineStyle: { width: 2 } }
+        ]
+      });
+
+      // Chart: 5 K-Means Cause Profiles Pie
+      const cClusters = ca.cause_clusters || [];
+      chart('chart-cause-pie').setOption({
+        tooltip: { trigger: 'item', formatter: '{b}<br/>Số vụ: <b>{c}</b> ({d}%)' },
+        legend: { bottom: 0, type: 'scroll' },
+        series: [{
+          type: 'pie',
+          radius: ['38%', '68%'],
+          center: ['50%', '44%'],
+          itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+          label: { formatter: '{d}%', fontWeight: 'bold' },
+          data: cClusters.map(p => ({
+            name: p.cause_group.split('(')[0].trim(),
+            value: p.count
+          }))
+        }]
+      });
+
+      // Chart: Contributing Factors Bar
+      const factors = (ca.contributing_factors || []).slice(0, 9).reverse();
+      chart('chart-factors-bar').setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 215, right: 48, top: 10, bottom: 25 },
+        xAxis: { type: 'value', max: 70, axisLabel: { formatter: '{value}%' } },
+        yAxis: {
+          type: 'category',
+          data: factors.map(f => f.factor.split('(')[0].trim()),
+          axisLabel: { fontSize: 11 }
+        },
+        series: [{
+          name: 'Tỷ lệ xuất hiện (%)',
+          type: 'bar',
+          data: factors.map(f => f.pct_of_total),
+          itemStyle: { color: '#2563eb', borderRadius: [0,4,4,0] },
+          label: { show: true, position: 'right', formatter: '{c}%' }
+        }]
+      });
+
+      // Table 2: 5 Cause Clusters Details
+      document.getElementById('cause-clusters-tbody').innerHTML = cClusters.map(p => `
+        <tr>
+          <td><strong>#${p.rank}</strong></td>
+          <td><strong>${p.cause_group}</strong></td>
+          <td style="color:#475569;">${p.mechanism}</td>
+          <td>${fmt(p.count)}</td>
+          <td><strong style="color:var(--primary);">${p.share_pct}%</strong></td>
+          <td style="color:${p.severe_pct >= 50 ? 'var(--danger)' : 'inherit'};font-weight:600;">${p.severe_pct}%</td>
+          <td>${p.avg_duration_min} phút</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMlMetrics(m) {
+      if (!m || !m.models) return;
+      document.getElementById('ml-tbody').innerHTML = m.models.map(x => `
+        <tr style="${x.model_name === m.best_model ? 'background:#eff6ff;font-weight:700;' : ''}">
+          <td>${x.model_name} ${x.model_name === m.best_model ? '★' : ''}</td>
+          <td>${x.accuracy}%</td>
+          <td>${x.f1_weighted}%</td>
+          <td>${x.train_seconds}s</td>
+        </tr>
+      `).join('');
+
+      const feats = (m.feature_importances || []).slice(0, 10).reverse();
+      chart('chart-imp').setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 195, right: 45, top: 10, bottom: 25 },
+        xAxis: { type: 'value', axisLabel: { formatter: '{value}%' } },
+        yAxis: { type: 'category', data: feats.map(f => f.label.split('(')[0].trim()) },
+        series: [{
+          type: 'bar',
+          data: feats.map(f => f.importance_pct),
+          itemStyle: { color: '#6366f1', borderRadius: [0,4,4,0] },
+          label: { show: true, position: 'right', formatter: '{c}%' }
+        }]
+      });
+    }
+
+    // 4. SQL Runner
+    async function loadSql() {
+      const res = await fetch('/api/olap/queries');
+      const d = await res.json();
+      const queriesList = d.queries || [];
+      const sel = document.getElementById('sql-select');
+      sel.innerHTML = queriesList.map(q => `<option value="${q.id}">${q.title}</option>`).join('');
+      if (queriesList.length) runSelectedQuery();
+    }
+
+    async function runSelectedQuery() {
+      const qid = document.getElementById('sql-select').value;
+      document.getElementById('sql-meta-pill').textContent = 'Đang thực thi...';
+      const res = await fetch('/api/olap/run_query', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ query_id: qid })
+      });
+      const d = await res.json();
+      document.getElementById('sql-desc').textContent = d.description || '';
+      document.getElementById('sql-code').textContent = d.sql || '';
+      if (!d.ok) return;
+      document.getElementById('sql-meta-pill').textContent = `${d.row_count} dòng · ${d.exec_ms} ms`;
+
+      document.querySelector('#sql-table thead').innerHTML =
+        '<tr>' + d.columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+      document.querySelector('#sql-table tbody').innerHTML =
+        d.rows.map(r => '<tr>' + d.columns.map(c => `<td>${r[c] ?? 'NULL'}</td>`).join('') + '</tr>').join('');
+    }
+
+    function loadPreset(key) {
+      const map = {
+        freeway_rush: { road:'Interstate / Freeway', weather:'Rain / Drizzle', dn:'Day', state:'CA', hour:17, dow:4, dist:1.4, vis:3.0, temp:54, hum:88, j:true, s:false, c:false, st:false },
+        city_signal: { road:'Local Street / Road', weather:'Clear / Fair', dn:'Day', state:'CA', hour:11, dow:2, dist:0.02, vis:10.0, temp:74, hum:48, j:false, s:true, c:true, st:false },
+        night_fog: { road:'Interstate / Freeway', weather:'Fog / Haze / Mist', dn:'Night', state:'CA', hour:2, dow:6, dist:2.1, vis:1.0, temp:46, hum:96, j:true, s:false, c:false, st:false },
+        highway_clear: { road:'Highway / State Route', weather:'Clear / Fair', dn:'Day', state:'CA', hour:14, dow:7, dist:0.1, vis:10.0, temp:79, hum:40, j:false, s:false, c:false, st:true },
+      };
+      const p = map[key];
+      if (!p) return;
+      document.getElementById('ml-road').value = p.road;
+      document.getElementById('ml-weather').value = p.weather;
+      document.getElementById('ml-daynight').value = p.dn;
+      document.getElementById('ml-state').value = p.state;
+      document.getElementById('ml-hour').value = p.hour;
+      document.getElementById('ml-dow').value = p.dow;
+      document.getElementById('ml-dist').value = p.dist;
+      document.getElementById('ml-vis').value = p.vis;
+      document.getElementById('ml-temp').value = p.temp;
+      document.getElementById('ml-hum').value = p.hum;
+      document.getElementById('chk-junction').checked = p.j;
+      document.getElementById('chk-signal').checked = p.s;
+      document.getElementById('chk-crossing').checked = p.c;
+      document.getElementById('chk-stop').checked = p.st;
+      predictSeverity();
+    }
+
+    async function predictSeverity() {
+      const payload = {
+        Road_Category: document.getElementById('ml-road').value,
+        Weather_Group: document.getElementById('ml-weather').value,
+        Sunrise_Sunset: document.getElementById('ml-daynight').value,
+        State: document.getElementById('ml-state').value,
+        HourNumber: Number(document.getElementById('ml-hour').value),
+        DayOfWeek: Number(document.getElementById('ml-dow').value),
+        MonthNumber: 11,
+        Distance_mi: Number(document.getElementById('ml-dist').value),
+        Visibility_mi: Number(document.getElementById('ml-vis').value),
+        Temperature_F: Number(document.getElementById('ml-temp').value),
+        Humidity_pct: Number(document.getElementById('ml-hum').value),
+        Junction: document.getElementById('chk-junction').checked,
+        Traffic_Signal: document.getElementById('chk-signal').checked,
+        Crossing: document.getElementById('chk-crossing').checked,
+        Stop: document.getElementById('chk-stop').checked,
+        Railway: document.getElementById('chk-railway').checked,
+      };
+      const res = await fetch('/api/ml/predict', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const d = await res.json();
+      if (!d.ok) return;
+
+      const isHigh = d.predicted_severity >= 3;
+      const banner = document.getElementById('res-banner');
+      banner.style.background = isHigh ? '#fef2f2' : '#eff6ff';
+      banner.style.borderColor = isHigh ? '#fecaca' : '#bfdbfe';
+
+      const lbl = document.getElementById('pred-label');
+      lbl.textContent = d.label;
+      lbl.style.color = isHigh ? '#dc2626' : '#2563eb';
+      document.getElementById('pred-conf').textContent = `Độ tin cậy: ${d.confidence}%`;
+      document.getElementById('pred-desc').textContent = d.description;
+
+      const colors = { 1: '#10b981', 2: '#3b82f6', 3: '#f97316', 4: '#ef4444' };
+      chart('chart-proba').setOption({
+        grid: { left: 75, right: 45, top: 10, bottom: 20 },
+        xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } },
+        yAxis: { type: 'category', data: d.probabilities.map(p => `Mức ${p.severity}`) },
+        series: [{
+          type: 'bar',
+          barWidth: '50%',
+          data: d.probabilities.map(p => ({
+            value: p.probability,
+            itemStyle: { color: colors[p.severity], borderRadius: [0,4,4,0] }
+          })),
+          label: { show: true, position: 'right', formatter: '{c}%' }
+        }]
+      });
+    }
+
+    (async function boot() {
+      await Promise.all([loadArch(), reloadOlap(), loadMlAll(), loadSql()]);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+{
+  "initial_rows": 99999,
+  "initial_cols": 46,
+  "final_rows": 99999,
+  "final_cols": 55,
+  "exact_duplicates_removed": 0,
+  "id_duplicates_removed": 0,
+  "invalid_start_time_removed": 0,
+  "negative_durations_fixed": 0,
+  "dropped_100pct_null_columns": [
+    "End_Lat",
+    "End_Lng"
+  ],
+  "duration_median_minutes": 44.28,
+  "duration_p99_minutes": 90.0,
+  "missing_columns_before": [
+    {
+      "Column_Name": "End_Lng",
+      "Data_Type": "float64",
+      "Missing_Before": 99999,
+      "Missing_Percent_Before": 100.0,
+      "Action_Taken": "Loại bỏ khỏi bảng phân tích (100% NULL ở nguồn)",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "End_Lat",
+      "Data_Type": "float64",
+      "Missing_Before": 99999,
+      "Missing_Percent_Before": 100.0,
+      "Action_Taken": "Loại bỏ khỏi bảng phân tích (100% NULL ở nguồn)",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Weather_Condition",
+      "Data_Type": "string",
+      "Missing_Before": 1604,
+      "Missing_Percent_Before": 1.6,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Wind_Direction",
+      "Data_Type": "string",
+      "Missing_Before": 1064,
+      "Missing_Percent_Before": 1.06,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Weather_Timestamp",
+      "Data_Type": "string",
+      "Missing_Before": 1054,
+      "Missing_Percent_Before": 1.05,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 1054
+    },
+    {
+      "Column_Name": "Zipcode",
+      "Data_Type": "string",
+      "Missing_Before": 7,
+      "Missing_Percent_Before": 0.01,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Timezone",
+      "Data_Type": "string",
+      "Missing_Before": 7,
+      "Missing_Percent_Before": 0.01,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Airport_Code",
+      "Data_Type": "string",
+      "Missing_Before": 7,
+      "Missing_Percent_Before": 0.01,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Sunrise_Sunset",
+      "Data_Type": "string",
+      "Missing_Before": 1,
+      "Missing_Percent_Before": 0.0,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Civil_Twilight",
+      "Data_Type": "string",
+      "Missing_Before": 1,
+      "Missing_Percent_Before": 0.0,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "City",
+      "Data_Type": "string",
+      "Missing_Before": 1,
+      "Missing_Percent_Before": 0.0,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Astronomical_Twilight",
+      "Data_Type": "string",
+      "Missing_Before": 1,
+      "Missing_Percent_Before": 0.0,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    },
+    {
+      "Column_Name": "Nautical_Twilight",
+      "Data_Type": "string",
+      "Missing_Before": 1,
+      "Missing_Percent_Before": 0.0,
+      "Action_Taken": "Chuẩn hóa & điền 'Unknown' / suy diễn hợp lệ",
+      "Missing_After": 0
+    }
+  ],
+  "weather_group_distribution": {
+    "Clear / Fair": 58293,
+    "Cloudy / Overcast": 33174,
+    "Rain / Drizzle": 4341,
+    "Fog / Haze / Mist": 2407,
+    "Unknown": 1604,
+    "Snow / Ice": 138,
+    "Storm / Windy": 42
+  },
+  "road_category_distribution": {
+    "Interstate / Freeway": 42632,
+    "Local Street / Road": 31964,
+    "Highway / State Route": 17616,
+    "Expressway / Boulevard": 7787
+  }
+}

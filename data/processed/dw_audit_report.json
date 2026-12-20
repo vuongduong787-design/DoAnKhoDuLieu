@@ -1,0 +1,107 @@
+{
+  "database": "DW_TrafficAccident",
+  "architecture": "Fact Constellation (Galaxy Schema) + Snowflake Dimensions",
+  "total_tables": 18,
+  "build_seconds": 86.71,
+  "reconciliation_passed": true,
+  "reconciliation": {
+    "StgAccident_Rows": 99999,
+    "FactAccident_Sum": 99999,
+    "FactWeatherImpact_Sum": 99999,
+    "FactRoadSafety_Sum": 99999,
+    "FactTrafficTime_Sum": 99999,
+    "FactSeveritySummary_Sum": 99999
+  },
+  "tables": [
+    {
+      "table": "StgAccident",
+      "category": "Staging",
+      "rows": 99999
+    },
+    {
+      "table": "DimState",
+      "category": "Snowflake - Geography",
+      "rows": 3
+    },
+    {
+      "table": "DimCounty",
+      "category": "Snowflake - Geography",
+      "rows": 71
+    },
+    {
+      "table": "DimCity",
+      "category": "Snowflake - Geography",
+      "rows": 836
+    },
+    {
+      "table": "DimLocation",
+      "category": "Snowflake - Geography",
+      "rows": 19199
+    },
+    {
+      "table": "DimWeatherGroup",
+      "category": "Snowflake - Weather",
+      "rows": 7
+    },
+    {
+      "table": "DimWeather",
+      "category": "Snowflake - Weather",
+      "rows": 836
+    },
+    {
+      "table": "DimDate",
+      "category": "Shared Dimension",
+      "rows": 340
+    },
+    {
+      "table": "DimTime",
+      "category": "Shared Dimension",
+      "rows": 1440
+    },
+    {
+      "table": "DimRoadFeature",
+      "category": "Shared Dimension",
+      "rows": 107
+    },
+    {
+      "table": "DimEnvironment",
+      "category": "Shared Dimension",
+      "rows": 20
+    },
+    {
+      "table": "DimSeverity",
+      "category": "Shared Dimension",
+      "rows": 4
+    },
+    {
+      "table": "DimSource",
+      "category": "Shared Dimension",
+      "rows": 2
+    },
+    {
+      "table": "FactAccident",
+      "category": "Galaxy Fact",
+      "rows": 99999
+    },
+    {
+      "table": "FactWeatherImpact",
+      "category": "Galaxy Fact",
+      "rows": 49362
+    },
+    {
+      "table": "FactRoadSafety",
+      "category": "Galaxy Fact",
+      "rows": 4151
+    },
+    {
+      "table": "FactTrafficTime",
+      "category": "Galaxy Fact",
+      "rows": 42588
+    },
+    {
+      "table": "FactSeveritySummary",
+      "category": "Galaxy Fact",
+      "rows": 11582
+    }
+  ]
+}
